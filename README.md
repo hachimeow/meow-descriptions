@@ -1,6 +1,6 @@
-# hex-descriptions
+# meow-descriptions
 
-Single source of truth for hexmeow robot product descriptions: URDF + full-resolution
+Single source of truth for HachiMeow robot product descriptions: URDF + full-resolution
 visual meshes + simplified collision meshes, one subdirectory per product.
 
 At runtime a live robot **self-describes** over Zenoh (`arm/urdf` → `UrdfResource`,
@@ -28,11 +28,28 @@ VERSIONS.md                # human index: product -> current version/tag
 
 | product | package | kind | dof | version |
 |---|---|---|---|---|
-| firefly_y6 | `xpkg_urdf_firefly_y6` (legacy name kept, see model.yaml) | arm | 6 | 1.1.0 |
+| firefly_y6 | `xpkg_urdf_firefly_y6` (legacy name kept, see model.yaml) | arm | 6 | 2.0.0 |
 | gp80 | `hex_gp80_description` | ee (parallel gripper) | 1 | 0.2.0 |
+| gr80 | `hex_gr80_description` | ee (articulated jaw gripper) | 1 | 0.0.1 (trial) |
 | lifta70 | `hex_lifta70_description` | lift | 1 (2 coupled prismatic joints) | 0.0.1 (trial) |
 
 New products use the `hex_<model>_description` package-name convention.
+
+## Firefly Y6 2.0 coordinate migration
+
+Version 2.0.0 adopts the J3 origin rotation from the source `fix` branch.
+The motor reports a single-turn position in `[-0.5, 0.5)` revolutions, and the
+physical travel can exceed the URDF limits. A seam crossing between power-on
+and the first received position cannot be recovered by host-side unwrapping.
+The rotated coordinate convention moves that seam away from the folded
+working region; the Raw CAN GUI therefore starts with a zero J3 host offset.
+Do not add the legacy `π/2` offset on top of this model.
+
+Consumers using 1.x joint limits, offsets, or folded presets must migrate
+together when adopting 2.x. The controller checkout may continue using its
+old 1.x descriptions until that separate migration is complete. Package and
+mesh names remain unchanged so this coordinate update does not also rename
+resource URIs.
 
 ## 机械导出约定：单自由度多级伸缩机构
 
